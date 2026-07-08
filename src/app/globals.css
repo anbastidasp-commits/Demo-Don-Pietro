@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/*  Don Pietro — Design Tokens (Tailwind v4 @theme)                    */
+/* ------------------------------------------------------------------ */
+@theme {
+  /* Colores */
+  --color-bg: #ffffff;
+  --color-cream: #fbf6ee;
+  --color-cream-deep: #f3e8d7;
+  --color-ink: #1a1a1a;
+  --color-muted: #555555;
+  --color-primary: #d32f2f;
+  --color-primary-dark: #b71c1c;
+  --color-primary-light: #ef5350;
+  --color-ember: #e74c3c;
+  --color-line: rgba(0, 0, 0, 0.1);
+
+  /* Tipografía
+     display = Bricolage (póster/marquee) · heading = Playfair (títulos)
+     body = Lora (descripciones/citas) · label = Poppins (eyebrows/labels/botones)
+     sans = Inter (texto pequeño/nav) */
+  --font-display: var(--font-display-f), "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-lora), Georgia, "Times New Roman", serif;
+  --font-label: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radios */
+  --radius: 6px;
+
+  /* Easing */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Animaciones */
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-marquee-rev: marquee-rev 28s linear infinite;
+  --animate-spin-slow: spin-slow 16s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-rev {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.5); }
+  50% { box-shadow: 0 0 0 12px rgba(211, 47, 47, 0); }
+}
+@keyframes shimmer {
+  0% { transform: translateX(-130%) skewX(-12deg); }
+  100% { transform: translateX(130%) skewX(-12deg); }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                              */
+/* ------------------------------------------------------------------ */
+:root {
+  --container: 1200px;
+  --px: 20px;
+}
+@media (min-width: 768px) {
+  :root { --px: 40px; }
+}
+@media (min-width: 1280px) {
+  :root { --px: 60px; }
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Lenis maneja el scroll; evitar smooth nativo en conflicto */
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* h1/h3/h4 = display sans bold (póster); h2 = Playfair (títulos de sección) */
+h1, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Utilidades                                                        */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .container-px {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--px);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.6rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+  .eyebrow.is-centered::after {
+    content: "";
+    width: 1.6rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  /* Grano / textura vintage */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+
+  /* Checkerboard rojo/blanco italiano */
+  .checkerboard {
+    background-image:
+      linear-gradient(45deg, var(--color-primary) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--color-primary) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--color-primary) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--color-primary) 75%);
+    background-size: 28px 28px;
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+  }
+
+  /* Borde papel rasgado (top + bottom) */
+  .torn-top {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='24' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24 L0 8 Q30 2 60 8 T120 8 T180 6 T240 10 T300 6 T360 9 T420 5 T480 9 T540 6 T600 10 T660 5 T720 9 T780 6 T840 10 T900 5 T960 9 T1020 6 T1080 10 T1140 6 T1200 8 L1200 24 Z' fill='%23000'/%3E%3C/svg%3E") top / 100% 24px no-repeat,
+      linear-gradient(#000, #000) center / 100% calc(100% - 22px) no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='24' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24 L0 8 Q30 2 60 8 T120 8 T180 6 T240 10 T300 6 T360 9 T420 5 T480 9 T540 6 T600 10 T660 5 T720 9 T780 6 T840 10 T900 5 T960 9 T1020 6 T1080 10 T1140 6 T1200 8 L1200 24 Z' fill='%23000'/%3E%3C/svg%3E") top / 100% 24px no-repeat,
+      linear-gradient(#000, #000) center / 100% calc(100% - 22px) no-repeat;
+    -webkit-mask-position: top, bottom;
+    mask-position: top, bottom;
+  }
+
+  /* Texto con contorno (display hueco) */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px currentColor;
+  }
+
+  /* Línea de máscara para reveal de titulares por palabra */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.12em;
+  }
+  .word-mask > span {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  /* Oculta el cursor del sistema en TODO cuando el custom está activo
+     (incluye links/botones, que por defecto muestran el puntero de mano) */
+  .cursor-none-fine,
+  .cursor-none-fine * {
+    cursor: none !important;
+  }
+
+  /* Sección estándar (espaciado vertical Pizzaro) */
+  .section {
+    padding-block: 80px;
+  }
+  @media (min-width: 768px) {
+    .section { padding-block: 110px; }
+  }
+
+  /* Tarjeta de papel rasgado roja (featured / testimonios) */
+  .torn-card {
+    position: relative;
+    isolation: isolate;
+    background: var(--color-primary);
+    color: #fff;
+    -webkit-mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='24' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24 L0 8 Q30 2 60 8 T120 8 T180 6 T240 10 T300 6 T360 9 T420 5 T480 9 T540 6 T600 10 T660 5 T720 9 T780 6 T840 10 T900 5 T960 9 T1020 6 T1080 10 T1140 6 T1200 8 L1200 24 Z' fill='%23000'/%3E%3C/svg%3E") top / 100% 16px no-repeat,
+      linear-gradient(#000, #000) center / 100% calc(100% - 30px) no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='24' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L0 16 Q30 22 60 16 T120 16 T180 18 T240 14 T300 18 T360 15 T420 19 T480 15 T540 18 T600 14 T660 19 T720 15 T780 18 T840 14 T900 19 T960 15 T1020 18 T1080 14 T1140 18 T1200 16 L1200 0 Z' fill='%23000'/%3E%3C/svg%3E") bottom / 100% 16px no-repeat;
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='24' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24 L0 8 Q30 2 60 8 T120 8 T180 6 T240 10 T300 6 T360 9 T420 5 T480 9 T540 6 T600 10 T660 5 T720 9 T780 6 T840 10 T900 5 T960 9 T1020 6 T1080 10 T1140 6 T1200 8 L1200 24 Z' fill='%23000'/%3E%3C/svg%3E") top / 100% 16px no-repeat,
+      linear-gradient(#000, #000) center / 100% calc(100% - 30px) no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='24' viewBox='0 0 1200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L0 16 Q30 22 60 16 T120 16 T180 18 T240 14 T300 18 T360 15 T420 19 T480 15 T540 18 T600 14 T660 19 T720 15 T780 18 T840 14 T900 19 T960 15 T1020 18 T1080 14 T1140 18 T1200 16 L1200 0 Z' fill='%23000'/%3E%3C/svg%3E") bottom / 100% 16px no-repeat;
+  }
+
+  /* Botón circular de carrusel (flechas) */
+  .nav-arrow {
+    display: grid;
+    place-items: center;
+    height: 3rem;
+    width: 3rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+    transition: all 200ms var(--ease-out-soft);
+  }
+  .nav-arrow:hover {
+    background: var(--color-primary);
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  /* Glow del texto del marquee del hero */
+  .marquee-glow {
+    text-shadow: 0 0 22px rgba(211, 47, 47, 0.45);
+    filter: drop-shadow(0 0 10px rgba(211, 47, 47, 0.28));
+  }
+
+  /* Botón primario: degradado animado + pulso en hover */
+  .btn-grad {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-primary),
+      var(--color-primary-dark),
+      var(--color-primary)
+    );
+    background-size: 220% 100%;
+    background-position: 0% 0;
+  }
+  .btn-grad:hover {
+    background-position: 100% 0;
+  }
+  .pulse-hover:hover {
+    animation: pulse-glow 1.6s ease-out infinite;
+  }
+
+  /* Difuminado lateral (carrusel de imágenes infinito en reseñas) */
+  .edge-fade-x {
+    -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  /* Shimmer (destello que cruza la imagen/video) */
+  .shimmer-sweep {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .shimmer-sweep::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 45%;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      rgba(255, 255, 255, 0.18),
+      transparent
+    );
+    animation: shimmer 4.5s ease-in-out infinite;
+  }
+}
+
+/* Modo screenshot (NEXT_PUBLIC_NO_PRELOAD): fuerza estados finales para
+   poder capturar la página completa en headless. No afecta el build normal. */
+html.shot #inicio { min-height: 760px !important; }
+html.shot [style*="opacity:0"],
+html.shot [style*="opacity: 0"] { opacity: 1 !important; }
+html.shot [style*="translate"],
+html.shot .word-mask > span { transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
